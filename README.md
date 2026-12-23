@@ -4,7 +4,14 @@ A self-hosted AI gateway that protects personal information before it reaches a 
 
 Built with Go, Python, and Kubernetes, the platform combines privacy enforcement, real-time observability, and AI-assisted diagnostics to explore the operational challenges of running AI infrastructure.
 
-**Go · Python · Kubernetes · OpenTelemetry · Prometheus · Grafana · Ollama · Chaos Mesh**
+![Go](https://img.shields.io/badge/Go-00ADD8.svg?style=for-the-badge&logo=go&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7.svg?style=for-the-badge&logo=opentelemetry&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C.svg?style=for-the-badge&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800.svg?style=for-the-badge&logo=grafana&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-000000.svg?style=for-the-badge&logo=ollama&logoColor=white)
+![Chaos Mesh](https://img.shields.io/badge/Chaos%20Mesh-172D73.svg?style=for-the-badge)
 
 ## The problem
 
