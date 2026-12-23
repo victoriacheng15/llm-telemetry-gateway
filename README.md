@@ -1,93 +1,48 @@
 # LLM Telemetry Gateway
 
-LLM Telemetry Gateway is a self-hosted platform engineering lab built with Kubernetes, OpenTelemetry, Prometheus, Grafana, Ollama, Go completions proxy, and Python sidecar.
+A self-hosted AI gateway that protects personal information before it reaches a language model.
 
-It proves an end-to-end platform ownership loop: declarative infrastructure runs completions and telemetry services, telemetry exposes pipeline behavior, sidecar policies intercept and mask prompts, and ADRs/RCAs preserve operational memory.
+Built with Go, Python, and Kubernetes, the platform combines privacy enforcement, real-time observability, and AI-assisted diagnostics to explore the operational challenges of running AI infrastructure.
 
-[Full Documentation](./docs/README.md)
+**Go · Python · Kubernetes · OpenTelemetry · Prometheus · Grafana · Ollama · Chaos Mesh**
 
----
+## The problem
 
-## Architecture
+Users can unintentionally include sensitive personal information in AI prompts. Without a protective layer, that information is sent directly to the language model.
 
-The system processes requests and manages state through simplified operational paths:
+This gateway automatically detects and redacts supported personal information before inference, without requiring users to change how they interact with the model.
 
-| Path | Purpose | Flow |
-| :--- | :--- | :--- |
-| Infrastructure Sync | Align cluster and host state declaratively | `kubectl` -> `K3s` runtime |
-| Telemetry Pipeline | Capture observability metrics and JSON logs | `Go Proxy` -> `OTel Collector` -> `Prometheus` |
-| Policy Masking | Redact PII (SSNs, CCs) from LLM prompts | `Go Proxy` -> `UDS` -> `Python Sidecar` |
-| Local Inference | Query LLM completions and execute diagnostics | `Go Proxy` -> `Ollama API` |
-| Incident Memory | Document and preserve architectural learnings | `ADRs` / `RCAs` / `Incidents` |
+## How it works
 
-![LLM Telemetry Gateway Architecture](./docs/assets/architecture.png)
+```mermaid
+flowchart TD
+    A["User Prompt<br/>My SSN is 123-45-6789"]
+    B["Go Gateway"]
+    C["Python Privacy Filter"]
+    D["Redacted Prompt<br/>My SSN is [REDACTED_SSN]"]
+    E["Local LLM · Ollama"]
+    F["Request Rejected"]
 
----
+    A --> B
+    B --> C
+    C -->|Redaction successful| D
+    D --> E
+    C -->|Filter unavailable| F
 
-## Tech Stack
-
-| Layer | Tools |
-| :--- | :--- |
-| Language | Go, Python |
-| Infrastructure | Kubernetes (k3s), Docker |
-| Observability | OpenTelemetry, Prometheus, Grafana |
-| Cognitive Diagnostics | Ollama (Qwen 2.5) |
-| Chaos Engineering | Chaos Mesh |
-| Testing | Go `testing` package, Python `pytest` |
-| CI/CD | GitHub Actions |
-
----
-
-## Documentation
-
-- [Architecture](./docs/architecture.md)
-- [Observability](./docs/observability.md)
-- [GitHub Workflows](./docs/workflows.md)
-
----
-
-## Local Setup
-
-### Gateway & Sidecar
-
-Set up the Python policy environment and build the Go completions proxy statically:
-
-```bash
-make install   # Setup Python virtualenv and dependencies
-make build-go  # Compile static Go gateway binary
+    style A fill:#fee2e2,stroke:#ef4444,color:#991b1b
+    style D fill:#dcfce7,stroke:#22c55e,color:#166534
+    style F fill:#fee2e2,stroke:#ef4444,color:#991b1b
 ```
 
-### Showcase Website Development
+The gateway supports automatic redaction of US Social Security Numbers, Canadian Social Insurance Numbers, and 16-digit credit card numbers in supported formats.
 
-Build and run the local documentation and showcase website container with hot-reloading:
+**Privacy takes priority over availability.** If the redaction service becomes unavailable, the gateway rejects the request to prevent unfiltered prompts from reaching the model.
 
-```bash
-make showcase-build  # Build the development container image
-make showcase-run    # Run the container in interactive live-reload mode
-make showcase-logs   # Follow live container logs
-make showcase-clean  # Stop and clean up the container and image
-```
+## Beyond privacy
 
-### Quality Verification & Linting
+- **Observability** — Monitor request latency, estimated token usage, and infrastructure health through Grafana.
+- **AI-assisted diagnostics** — Analyze infrastructure anomalies using a locally hosted language model.
+- **Chaos engineering** — Simulate network delays and resource pressure to evaluate platform resilience.
+- **Infrastructure automation** — Provision and manage a reproducible Kubernetes environment.
 
-Run automated tests, verification scripts, formatters, and code quality linters:
-
-```bash
-make lint      # Run Go, Python, Markdown, and Kubernetes linters
-make fmt       # Auto-format all Go, Python, and Markdown files
-make test      # Run all Go and Python unit tests
-make test-k3s  # Run live in-cluster pod E2E loopback validation
-```
-
-### Infrastructure Deployment
-
-Provision the local Kubernetes cluster, run centralized port-forwarding, or clean up resources:
-
-```bash
-make bootstrap        # Bootstrap cluster, compile binary, apply manifests, and warm models
-make bootstrap-chaos  # Bootstrap cluster with Chaos Mesh installed
-make port-forward     # Run centralized port-forwards across all services
-make teardown         # Teardown cluster resources and clean up namespaces
-```
-
-For detailed architecture, resource limits, and chaos engineering steps, refer to [k3s/README.md](./k3s/README.md).
+[Explore the technical documentation →](./docs/README.md)
