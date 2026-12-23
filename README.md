@@ -52,4 +52,8 @@ The gateway supports automatic redaction of US Social Security Numbers, Canadian
 - **Chaos engineering** — Simulate network delays and resource pressure to evaluate platform resilience.
 - **Infrastructure automation** — Provision and manage a reproducible Kubernetes environment.
 
+## Architecture
+
+![LLM Telemetry Gateway Architecture](./docs/assets/architecture.png)
+
 [Explore the technical documentation →](./docs/README.md)
